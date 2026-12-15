@@ -190,17 +190,26 @@ reducedMotion.addEventListener("change", () => refreshTheme());
 theme.addEventListener("click", () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   try {
-    localStorage.setItem("jmh-theme", root.dataset.theme);
+    if (systemTheme.matches === (root.dataset.theme === "dark")) {
+      sessionStorage.removeItem("jmh-theme");
+    } else {
+      sessionStorage.setItem("jmh-theme", root.dataset.theme);
+    }
   } catch {}
+  refreshTheme(true);
+});
+systemTheme.addEventListener("change", () => {
+  try {
+    sessionStorage.removeItem("jmh-theme");
+  } catch {}
+  root.dataset.theme = systemTheme.matches ? "dark" : "light";
   refreshTheme(true);
 });
 refreshTheme();
 window.addEventListener("resize", draw);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) {
-    try {
-      root.dataset.theme = localStorage.getItem("jmh-theme") || "light";
-    } catch {}
+    root.dataset.theme = preferredTheme();
     refreshTheme();
   }
 });
