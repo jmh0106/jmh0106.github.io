@@ -1,108 +1,34 @@
-### Site Settings ###
-title               : Dvlp_Jeongminho
-description         : >
-                      I'm Jeong Min-ho, a game developer :technologist:
-                      and ROKA soldier. :military_helmet: :)
-baseurl             : ""                     # Change to empty quotes if you are hosting your site at <your-username>.github.io directly
-repository          : jmh0106/jmh0106.github.io     # Change to <your-username>/<your-username>.github.io (or remove it if you don't need remote projects)
-remote_theme        : YoussefRaafatNasry/portfolYOU
-open_new_tab        : false                             # Opens external URLs in new tab (works for posts, projects and navbar only)
-
-
-### Plugins ###
-plugins:
-  - jemoji
-
-
-### Navbar Settings ###
-nav_exclude:                                            # The following paths are excluded from navbar
-  - pages/tags.html
-  - pages/404.html
-  - pages/index.md
-
-### Author Info ###
+title: JMH
+description: 게임 개발자 정민호의 프로젝트와 개발 기록
+baseurl: ""
+repository: jmh0106/jmh0106.github.io
 author:
-  name              : Jeong min ho
-  image             : assets/jmhFaceRemoveBg.png
-# behance           : your_username
-# dribbble          : your_username
-  email             : jmhzzang0106@gmail.com
-# facebook          : your_username
-  github            : jmh0106
-# gitlab            : your_username
-  instagram         : im_minho_o
-# kaggle            : your_username
-# linkedin          : your_username
-# medium            : your_username
-# soundcloud        : your_username
-# spotify           : your_username
-# stackoverflow     : your_user_id
-# tumblr            : your_username.tumblr.com
-# twitch            : your_username
-# twitter           : your_username
-# vimeo             : your_username
-# youtube           : your_channel_name
-# keybase           : your_username
+  name: 정민호
+  github: jmh0106
+  email: jmhzzang0106@gmail.com
 
-
-### Posts ###
-permalink: /blog/:title
-
-
-### Collections ###
 collections:
   projects:
     output: true
-    permalink: /projects/:name
-  diarys:
-    output: true
-    permalink: /diarys/:name
-
-
-
-### Disqus ###
-disqus:
-  shortname: your-short-name-disqus                     # Your website Shortname on disqus
-
-
-### Analytics ###
-analytics:
-  enabled: false                                        # Set true to enable analytics
-  google:
-    tracking_id: your-google-tracking-id
-
-
-### Buy me a coffee ###
-# See https://www.buymeacoffee.com/
-buymeacoffee:
-  enabled: false
-  username: your_username
-  color: "#007bff"
-  message: "Thank you for visiting."                    # Message to be displayed aside from the button for a few seconds.
-  description: "Support me on Buy me a coffee!"
-
-
-### Defaults for collections ###
+    permalink: /projects/:name/
+permalink: /blog/:title/
 defaults:
   - scope:
       path: ""
-      type: "projects"
+      type: projects
     values:
-      layout: "page"
+      layout: page
+      section: Project
   - scope:
       path: ""
-      type: "posts"
+      type: posts
     values:
-      comments: true                                   # Set to true to enable disqus comments
-  - scope:
-      path: ""
-      type: "diarys"
-    values:
-      layout: "page"
-
-### Exclude from processing ###
+      layout: page
+      section: Blog
 exclude:
   - README.md
-  - CONTRIBUTING.md
-  - LICENSE
-  - "*.log"
+  - Gemfile
+  - Gemfile.lock
+  - pages/diarys.html
+  - pages/tags.html
+  - pages/search.json

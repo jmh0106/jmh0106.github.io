@@ -1,5 +1,6 @@
 ---
-name: 육군창업경진대회
+title: 육군 창업 경진대회
+permalink: /projects/RunPic.html
 tools: [Figma, Docs]
 image: https://github.com/user-attachments/assets/68715f18-ea7e-424b-8f52-287ef6f2f567
 description: 2024년 육군창업경진대회 출품작 런픽에 대한 개발 과정입니다.
