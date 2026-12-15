@@ -1,0 +1,21 @@
+{% if include.section == 'Project' %}
+  {% assign items = site.projects %}
+  {% assign path = '/projects/' %}
+{% else %}
+  {% assign items = site.posts %}
+  {% assign path = '/blog/' %}
+{% endif %}
+{% if page.title == 'Home' %}
+<div class="section">
+  <h2>{{ include.section }}</h2>
+  <a href="{{ path | relative_url }}">VIEW ALL ↗</a>
+</div>
+{% endif %}
+{% for item in items %}
+<a class="row" href="{{ item.url | relative_url }}">
+  <small>{{ forloop.index | prepend: '0' }}</small>
+  <strong>{{ item.title }}</strong>
+  <small>{% if include.section == 'Project' %}{{ item.tools | join: ' · ' }}{% else %}{{ item.date | date: '%Y.%m.%d' }}{% endif %}</small>
+  <span class="arrow">↗</span>
+</a>
+{% endfor %}

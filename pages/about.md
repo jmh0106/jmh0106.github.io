@@ -1,20 +1,12 @@
 ---
-layout: page
+layout: default
 title: About
 permalink: /about/
-weight: 4
 ---
-
-# **About Me**
-
-Hi I am **{{ site.author.name }}** :wave:,<br>
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-
-<div class="row">
-{% include about/skills.html title="Programming Skills" source=site.data.programming-skills %}
-{% include about/skills.html title="Other Skills" source=site.data.other-skills %}
-</div>
-
-<div class="row">
-{% include about/timeline.html %}
+<div class="wrap inner">
+  <h1>About</h1>
+  <img width="90" class="avatar" src="{{ '/assets/minho.png' | relative_url }}" alt="픽셀 민호">
+  <h2>정민호 · Jeong Minho</h2>
+  <p>게임 개발자입니다. C++과 Python을 사용합니다.<br>러닝과 피크닉을 연결하는 런픽을 기획했고, Jekyll로 이 블로그를 만들었습니다.</p>
+  <div class="links"><a href="https://github.com/{{ site.author.github }}">GitHub ↗</a><a href="mailto:{{ site.author.email }}">Email ↗</a></div>
 </div>

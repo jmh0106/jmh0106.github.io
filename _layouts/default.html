@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page.title | escape }} · {{ site.title }}</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('jmh-theme') || 'light' } catch {}
+  </script>
+  <link rel="stylesheet" href="{{ '/assets/css/pixel.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/pixel.js' | relative_url }}"></script>
+</head>
+<body {% if page.title == 'Home' %}class="home"{% endif %}>
+  <header>
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="JMH 홈">
+      <span class="face"><img class="light" src="{{ '/assets/jmhFaceRemoveBg.png' | relative_url }}" alt=""><img class="dark" src="{{ '/assets/jmhFaceRemoveBgDarkMd.png' | relative_url }}" alt=""></span>JMH
+    </a>
+    <nav aria-label="메인">
+      {% assign current = page.section | default: page.title %}
+      {% assign names = 'Home,Project,Blog,About' | split: ',' %}
+      {% assign urls = '/,/projects/,/blog/,/about/' | split: ',' %}
+      {% for name in names %}
+        <a href="{{ urls[forloop.index0] | relative_url }}" {% if name == current %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    <button id="theme" type="button" aria-label="다크 모드">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="light" d="M12 2H8v2H5v3H3v3H2v5h2v3h2v2h4v2h5v-2h3v-2h2v-3h2v-3h-2v2h-6v-2h-2v-2h-2V5h2Z"/>
+        <path class="dark" d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4 4h3v3H4zM17 4h3v3h-3zM4 17h3v3H4zM17 17h3v3h-3zM9 7h6v2h2v6h-2v2H9v-2H7V9h2Z"/>
+      </svg>
+    </button>
+  </header>
+  <main>{{ content }}</main>
+</body>
+</html>

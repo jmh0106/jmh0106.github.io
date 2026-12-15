@@ -1,0 +1,16 @@
+---
+layout: default
+title: Home
+permalink: /
+---
+<div class="sky">
+  <canvas aria-hidden="true"></canvas>
+  <div class="mono">★ GAME DEVELOPER ★</div>
+  <h1>{% include minho.svg %}</h1>
+  <a class="play" href="{{ '/projects/' | relative_url }}">▶ PRESS START</a>
+  <img class="player" src="{{ '/assets/minho.png' | relative_url }}" alt="픽셀 민호">
+</div>
+<div class="wrap">
+  {% include list.html section="Project" %}
+  {% include list.html section="Blog" %}
+</div>
