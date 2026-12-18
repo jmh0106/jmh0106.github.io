@@ -4,21 +4,45 @@
   const context = tiles.getContext("2d");
   if (!context) return;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const key = "jmh-transition";
   const duration = 260;
-  let frame,
-    timeout,
-    leaving = false;
+  const main = document.querySelector("main");
+  const menu = document.querySelector("header nav");
+  const pages = new Map();
+  const path = () => location.pathname + location.search;
+  let current = path();
+  let frame, pending;
+
+  function snapshot(doc) {
+    return {
+      title: doc.title,
+      home: doc.body.classList.contains("home"),
+      active: doc
+        .querySelector("header nav [aria-current]")
+        ?.getAttribute("href"),
+      content: doc.querySelector("main").innerHTML,
+    };
+  }
+  // Cache the original markup before the reading guide adds links.
+  pages.set(current, snapshot(document));
+
+  function show(page) {
+    current = path();
+    document.title = page.title;
+    document.body.classList.toggle("home", page.home);
+    for (const link of menu.querySelectorAll("a")) {
+      if (link.getAttribute("href") === page.active)
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    main.innerHTML = page.content;
+    mountPage();
+  }
 
   function clear() {
     cancelAnimationFrame(frame);
-    clearTimeout(timeout);
-    leaving = false;
+    pending?.abort();
+    pending = null;
     layer.hidden = true;
-    layer.style.backgroundColor = "";
-    try {
-      sessionStorage.removeItem(key);
-    } catch {}
   }
 
   // One canvas pixel per tile, with a stepped wave from southwest to northeast.
@@ -32,14 +56,22 @@
     layer.hidden = false;
     const size = Math.max(24, Math.round(innerWidth / 30));
     const cols = (tiles.width = Math.ceil(innerWidth / size));
-    const rows = (tiles.height = Math.max(1, Math.ceil((innerHeight - top) / size)));
+    const rows = (tiles.height = Math.max(
+      1,
+      Math.ceil((innerHeight - top) / size),
+    ));
     const palette =
       document.documentElement.dataset.theme === "dark"
         ? ["#14204c", "#243678", "#4258a5", "#899bff"]
         : ["#4575eb", "#548dff", "#86b9ff", "#bce5ff"];
-    const start = performance.now();
+    let previous,
+      elapsed = 0;
     function paint(now) {
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      // A long layout or backgrounded tab must not skip the reveal.
+      if (previous !== undefined)
+        elapsed += Math.max(0, Math.min(34, now - previous));
+      previous = now;
+      const t = Math.min(1, elapsed / duration);
       const edge = (cols + rows + 6) * t - 3;
       context.clearRect(0, 0, cols, rows);
       for (let y = 0; y < rows; y++) {
@@ -59,35 +91,45 @@
       );
       layer.style.setProperty(
         "--run-opacity",
-        Math.min(1, (1 - Math.abs(progress)) * 3),
+        Math.min(1, (1 - Math.abs(progress)) * 2),
       );
       if (t < 1) frame = requestAnimationFrame(paint);
       else done();
     }
-    paint(start);
+    paint(performance.now());
   }
 
-  // A real document navigation keeps native history, deep links and scroll restoration.
-  try {
-    const arriving = sessionStorage.getItem(key) === location.href;
-    sessionStorage.removeItem(key);
-    if (arriving && !motion.matches) {
-      layer.hidden = false;
-      layer.style.backgroundColor =
-        document.documentElement.dataset.theme === "dark"
-          ? "#14204c"
-          : "#4575eb";
-      document.addEventListener(
-        "DOMContentLoaded",
-        () => {
-          if (leaving) return;
-          layer.style.backgroundColor = "";
-          wipe(true, clear);
-        },
-        { once: true },
+  async function navigate(url) {
+    const request = new AbortController();
+    pending = request;
+    const covered = new Promise((resolve) => wipe(false, resolve));
+    const timeout = setTimeout(() => request.abort(), 10000);
+    try {
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok || response.redirected)
+        throw new Error("Navigation failed");
+      const doc = new DOMParser().parseFromString(
+        await response.text(),
+        "text/html",
       );
+      const page = snapshot(doc);
+      // Keep the same running sprite visible until BOTH the cover and fetch finish.
+      await covered;
+      if (pending !== request) return;
+      history.pushState(null, "", url);
+      pages.set(path(), page);
+      scrollTo(0, 0);
+      show(page);
+      main.focus({ preventScroll: true });
+      wipe(true, clear);
+    } catch {
+      if (pending !== request) return;
+      clear();
+      location.assign(url);
+    } finally {
+      clearTimeout(timeout);
     }
-  } catch {}
+  }
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest(
@@ -109,29 +151,17 @@
       link.pathname === location.pathname
     )
       return;
-    if (leaving) {
-      event.preventDefault();
-      return;
-    }
-    try {
-      sessionStorage.setItem(key, link.href);
-    } catch {
-      return;
-    }
+    if (typeof mountPage !== "function") return;
     event.preventDefault();
-    leaving = true;
-    layer.style.backgroundColor = "";
-    const hint = document.createElement("link");
-    hint.rel = "prefetch";
-    hint.href = link.href;
-    document.head.append(hint);
-    wipe(false, () => {
-      location.assign(link.href);
-      // Recover if the visitor cancels a slow navigation.
-      timeout = setTimeout(clear, 8000);
-    });
+    if (!pending) navigate(link.href);
   });
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) clear();
+
+  window.addEventListener("popstate", () => {
+    clear();
+    if (current === path()) return;
+    const page = pages.get(path());
+    if (page) show(page);
+    else location.reload();
   });
+  window.addEventListener("pagehide", clear);
 })();
