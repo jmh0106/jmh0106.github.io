@@ -567,3 +567,65 @@ progress {
       blink 7s step-end infinite;
   }
 }
+
+#transition {
+  position: fixed;
+  inset: 88px 0 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+#transition canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.runner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 144px;
+  aspect-ratio: 1;
+  transform: translate(calc(-50% + var(--run-x, 0px)), -50%);
+  opacity: var(--run-opacity, 1);
+  image-rendering: pixelated;
+  background: url("../minho-run.png") 0 0 / 600% 100% no-repeat;
+  animation: sprint 0.3s steps(6) infinite;
+}
+.runner::before,
+.runner::after {
+  content: "";
+  position: absolute;
+  bottom: 4%;
+  left: 15%;
+  width: 8px;
+  height: 8px;
+  background: white;
+  box-shadow:
+    -15px -8px #ffe580,
+    -22px 3px #ffffffb0;
+  animation: dust 0.25s steps(5) infinite;
+}
+.runner::after {
+  animation-delay: -0.125s;
+}
+@keyframes sprint {
+  to {
+    background-position-x: 120%;
+  }
+}
+@keyframes dust {
+  to {
+    transform: translate(-38px, -15px) scale(0.4);
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  #transition {
+    top: 70px;
+  }
+  .runner {
+    width: 96px;
+  }
+}
