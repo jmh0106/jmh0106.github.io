@@ -430,9 +430,23 @@ summary {
 progress {
   width: 100%;
   height: 6px;
-  accent-color: var(--link);
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+  color: var(--link);
   display: block;
   margin: 14px 0;
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  background: currentColor;
+}
+progress::-moz-progress-bar {
+  background: currentColor;
 }
 #toc {
   max-height: calc(100dvh - 175px);
@@ -510,10 +524,20 @@ progress {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body {
+  body,
+  aside,
+  aside details,
+  #percent,
+  #location,
+  progress,
+  #toc a,
+  article a,
+  article hr,
+  article blockquote {
     transition:
       background-color 0.4s,
-      color 0.4s;
+      color 0.4s,
+      border-color 0.4s;
   }
   .home {
     transition-duration: 2s;

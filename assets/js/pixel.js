@@ -1,4 +1,4 @@
-const canvas = document.querySelector(".sky canvas");
+let canvas;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let phase = 0;
 let animation;
@@ -166,8 +166,8 @@ function refreshTheme(animate = false) {
   const night = root.dataset.theme === "dark";
   theme.setAttribute("aria-pressed", night);
   theme.title = night ? "라이트 모드로 전환" : "다크 모드로 전환";
-  if (!canvas) return;
   cancelAnimationFrame(animation);
+  if (!canvas) return;
   const target = night ? 1 : 0;
   if (!animate || reducedMotion.matches || phase === target) {
     phase = target;
@@ -205,7 +205,6 @@ systemTheme.addEventListener("change", () => {
   root.dataset.theme = systemTheme.matches ? "dark" : "light";
   refreshTheme(true);
 });
-refreshTheme();
 window.addEventListener("resize", draw);
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) {
@@ -216,6 +215,7 @@ window.addEventListener("pageshow", (event) => {
 
 function readingGuide(article) {
   const headings = [...article.querySelectorAll("h1,h2,h3")];
+  if (!headings.length) return;
   const toc = document.querySelector("#toc");
   const panel = toc.closest("details");
   const mobile = matchMedia("(max-width: 960px)");
@@ -267,8 +267,23 @@ function readingGuide(article) {
   }
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
-  new ResizeObserver(update).observe(article);
+  const observer = new ResizeObserver(update);
+  observer.observe(article);
   update();
+  return () => {
+    observer.disconnect();
+    mobile.removeEventListener("change", fit);
+    window.removeEventListener("scroll", update);
+    window.removeEventListener("resize", update);
+  };
 }
-const article = document.querySelector("article");
-if (article) readingGuide(article);
+
+let stopGuide;
+function mountPage() {
+  stopGuide?.();
+  canvas = document.querySelector(".sky canvas");
+  refreshTheme();
+  const article = document.querySelector("article");
+  stopGuide = article ? readingGuide(article) : null;
+}
+mountPage();
