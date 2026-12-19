@@ -12,6 +12,10 @@ body {
   word-break: keep-all;
   padding-bottom: 100px;
 }
+/* Page transitions focus the entire main region, not its interactive children. */
+main[tabindex="-1"]:focus {
+  outline: none;
+}
 a {
   color: inherit;
   text-decoration: none;

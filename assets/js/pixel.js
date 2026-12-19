@@ -278,6 +278,19 @@ function readingGuide(article) {
   };
 }
 
+function selectSkill(event) {
+  const button = event.target.closest("button[data-info]");
+  if (!button) return;
+  const inventory = button.closest(".inventory");
+  for (const slot of inventory.querySelectorAll("button")) {
+    slot.setAttribute("aria-pressed", slot === button);
+  }
+  inventory.querySelector(".skill-info b").textContent = button.textContent.trim();
+  inventory.querySelector(".skill-info span").textContent = button.dataset.info;
+}
+
+document.addEventListener("click", selectSkill);
+
 let stopGuide;
 function mountPage() {
   stopGuide?.();
