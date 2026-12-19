@@ -1,0 +1,54 @@
+---
+layout: default
+title: About
+permalink: /about/
+---
+<div class="profile wrap">
+  <div class="profile-heading">
+    <h1>PLAYER <b>STATUS</b></h1>
+    <div class="hearts">{% for i in (1..3) %}{% include pixel-icon.html icon="heart" %}{% endfor %}</div>
+  </div>
+  <div class="profile-grid">
+    <section class="profile-card identity">
+      <div class="player-bar"><b>01 / PLAYER</b><span>#0106</span></div>
+      <div class="portrait"><span class="player" role="img" aria-label="픽셀 민호"></span></div>
+      <div class="bio">
+        <h2>{{ site.author.name }} <small>Jeong Minho</small></h2>
+        <div class="role">GAME DEVELOPER</div>
+        <p>안녕하세요, 게임 개발자 정민호입니다. 이곳에 게임을 만들며 배운 것과 프로젝트 이야기를 기록합니다.</p>
+        <div class="contact">
+          <a href="https://github.com/{{ site.author.github }}">GitHub ↗</a>
+          <a href="mailto:{{ site.author.email }}">Email ↗</a>
+        </div>
+      </div>
+    </section>
+    <section class="profile-card inventory">
+      <div class="profile-heading"><h2>Inventory</h2><span>기술 · 05 / 06</span></div>
+      <div class="slots" role="group" aria-label="기술 목록">
+        {% for skill in site.data.inventory %}
+          <button type="button" aria-pressed="{{ forloop.first }}" data-info="{{ skill.description | escape }}"
+            {% if skill.icon == "lock" %}aria-label="잠긴 슬롯"{% endif %}>
+            <span>{% include pixel-icon.html icon=skill.icon %}</span>{{ skill.name }}
+          </button>
+        {% endfor %}
+      </div>
+      <div class="skill-info" aria-live="polite" aria-atomic="true">
+        <b>{{ site.data.inventory.first.name }}</b><span>{{ site.data.inventory.first.description }}</span>
+      </div>
+    </section>
+    <section class="profile-card quests">
+      <div class="profile-heading"><h2>Quest Log</h2><span>프로젝트 · {{ site.projects | size }}</span></div>
+      {% for project in site.projects reversed %}
+        <a class="quest" href="{{ project.url | relative_url }}">
+          {% if project.url contains 'MakeBlog' %}
+            {% include pixel-icon.html icon="screen" %}
+          {% else %}
+            {% include pixel-icon.html icon="star" %}
+          {% endif %}
+          <strong>{{ project.title }}<small>{{ project.description }}</small></strong>
+          <span aria-hidden="true">↗</span>
+        </a>
+      {% endfor %}
+    </section>
+  </div>
+</div>

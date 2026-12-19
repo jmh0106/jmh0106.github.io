@@ -133,7 +133,7 @@
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest(
-      "header a, .play, .section a, a.row, a.back",
+      "header a, .play, .section a, a.row, a.back, a.quest",
     );
     if (
       !link ||
