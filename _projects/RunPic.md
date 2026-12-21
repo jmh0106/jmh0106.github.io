@@ -1,6 +1,10 @@
 ---
 title: 육군 창업 경진대회
 permalink: /projects/RunPic.html
+shelf_order: 1
+cartridge: RUNPIC
+cover: /assets/images/projects/runpic.svg
+tagline: 러닝과 피크닉을 하나로 묶은 앱, 런픽의 기획과 디자인.
 tools: [Figma, Docs]
 image: https://github.com/user-attachments/assets/68715f18-ea7e-424b-8f52-287ef6f2f567
 description: 2024년 육군창업경진대회 출품작 런픽에 대한 개발 과정입니다.

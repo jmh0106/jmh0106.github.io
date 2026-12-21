@@ -1,6 +1,10 @@
 ---
 title: GitHub Pages 제작기
 permalink: /projects/MakeBlog.html
+shelf_order: 2
+cartridge: MINHO.EXE
+cover: /assets/images/projects/minho.svg
+tagline: 마스코트와 함께 만든 게임 개발자의 픽셀 블로그.
 tools: [GitHub, Jekyll]
 image: https://github.com/user-attachments/assets/b78a757f-58a4-47b5-9105-10e0fee9e5bc
 description: Github Pages를 활용한 나만의 블로그 제작기입니다.
