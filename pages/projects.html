@@ -3,7 +3,48 @@ layout: default
 title: Project
 permalink: /projects/
 ---
-<div class="wrap inner">
-  <h1>Project</h1>
-  {% include list.html section="Project" %}
+{% assign games = site.projects | sort: 'shelf_order' %}
+<div class="shelf wrap">
+  <div class="shelf-title">
+    <h1>GAME <b>SHELF</b></h1>
+    <span class="power" aria-hidden="true">POWER</span>
+  </div>
+  <div class="rack" role="group" aria-label="게임팩 선택">
+    {% for game in games %}
+    <button type="button" class="cart" id="cart-{{ forloop.index }}" aria-label="{{ game.title | escape }}" aria-pressed="{{ forloop.first }}" aria-controls="game-{{ forloop.index }}">
+      <span class="cart-top">JMH • {% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+      <span class="sticker">
+        {% assign cover = game.cover | default: game.image | default: '/assets/minho.png' %}
+        <img src="{{ cover | relative_url }}" width="136" height="80" alt="">
+        <strong>{{ game.cartridge | default: game.title }}</strong>
+      </span>
+      <span class="serial" aria-hidden="true">● <span>▼</span> ●</span>
+    </button>
+    {% endfor %}
+  </div>
+  <div class="console-deck">
+    <div class="d-pad" role="group" aria-label="게임팩 이동">
+      <button type="button" data-step="-1" aria-label="이전 프로젝트">◀</button>
+      <button type="button" data-step="1" aria-label="다음 프로젝트">▶</button>
+      <button type="button" data-step="-1" aria-label="위로 이동">▲</button>
+      <button type="button" data-step="1" aria-label="아래로 이동">▼</button>
+    </div>
+    <div class="game-display" aria-live="polite" aria-atomic="true">
+      {% for game in games %}
+      <section class="game-info" data-url="{{ game.url | relative_url }}" id="game-{{ forloop.index }}"{% unless forloop.first %} hidden{% endunless %}>
+        <span class="game-id">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+        <div class="game-copy">
+          <h2>{{ game.title }}</h2>
+          <p>{{ game.tagline | default: game.description }}</p>
+        </div>
+        <div class="game-tools">{% for tool in game.tools %}<span>{{ tool }}</span>{% endfor %}</div>
+      </section>
+      {% endfor %}
+    </div>
+    <div class="action-keys">
+      <a class="shelf-home" href="{{ '/' | relative_url }}"><b>B</b>HOME</a>
+      <a class="shelf-play" href="{{ games.first.url | relative_url }}"><b>A</b>PLAY</a>
+    </div>
+  </div>
+  <noscript>{% include list.html section="Project" %}</noscript>
 </div>

@@ -285,15 +285,73 @@ function selectSkill(event) {
   for (const slot of inventory.querySelectorAll("button")) {
     slot.setAttribute("aria-pressed", slot === button);
   }
-  inventory.querySelector(".skill-info b").textContent = button.textContent.trim();
+  inventory.querySelector(".skill-info b").textContent =
+    button.textContent.trim();
   inventory.querySelector(".skill-info span").textContent = button.dataset.info;
 }
 
 document.addEventListener("click", selectSkill);
 
+// Keep the selected game when returning from a project via browser history.
+let selectedGame;
+function mountShelf() {
+  const shelf = document.querySelector(".shelf");
+  if (!shelf) return;
+  const games = [...shelf.querySelectorAll(".cart")];
+  if (!games.length) return;
+  const details = shelf.querySelectorAll(".game-info");
+  const controls = shelf.querySelectorAll("[data-step]");
+  const play = shelf.querySelector(".shelf-play");
+  const rack = shelf.querySelector(".rack");
+  let current = Math.max(
+    0,
+    games.findIndex((game) => game.id === selectedGame),
+  );
+
+  function choose(index) {
+    current = (index + games.length) % games.length;
+    selectedGame = games[current].id;
+    play.href = details[current].dataset.url;
+    play.setAttribute(
+      "aria-label",
+      "A PLAY · " + games[current].getAttribute("aria-label"),
+    );
+    games.forEach((game, i) => {
+      game.setAttribute("aria-pressed", current === i);
+      details[i].hidden = current !== i;
+    });
+    if (rack.scrollWidth > rack.clientWidth) {
+      const game = games[current];
+      rack.scrollLeft =
+        game.offsetLeft + (game.offsetWidth - rack.clientWidth) / 2;
+    }
+  }
+
+  games.forEach((game, index) =>
+    game.addEventListener("click", () => choose(index)),
+  );
+  controls.forEach((button) =>
+    button.addEventListener("click", () =>
+      choose(current + Number(button.dataset.step)),
+    ),
+  );
+  shelf.addEventListener("keydown", (event) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[
+      event.key
+    ];
+    if (!step) return;
+    event.preventDefault();
+    choose(current + step);
+    games[current].focus({ preventScroll: true });
+  });
+  choose(current);
+}
+
 let stopGuide;
 function mountPage() {
   stopGuide?.();
+  mountShelf();
   canvas = document.querySelector(".sky canvas");
   refreshTheme();
   const article = document.querySelector("article");
