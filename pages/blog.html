@@ -3,7 +3,67 @@ layout: default
 title: Blog
 permalink: /blog/
 ---
-<div class="wrap inner">
-  <h1>Blog</h1>
-  {% include list.html section="Blog" %}
+{% assign posts = site.posts %}
+{% assign featured = posts | where_exp: 'post', 'post.featured' | sort: 'featured' %}
+{% if featured.size == 0 %}{% assign featured = posts | slice: 0, 3 %}{% endif %}
+{% assign posts = featured | concat: posts | uniq %}
+{% assign topics = posts | map: 'topic' | compact | uniq | sort %}
+<div class="blog-store wrap">
+  <div class="store-heading">
+    <h1>{% if featured.size > 0 %}Featured{% else %}Blog{% endif %}</h1>
+    <small>BLOG &nbsp; / &nbsp; BIOSTATISTICS</small>
+  </div>
+  {% if featured.size > 0 %}
+  <div class="store-carousel" role="group" aria-label="추천 글">
+    <div class="store-stage" aria-live="polite">
+      {% for post in featured %}
+      <a class="store-slide" data-topic="{{ post.topic | escape }}" href="{{ post.url | relative_url }}" {% unless forloop.first %}aria-hidden="true"{% endunless %}>
+        {% assign cover = post.cover | default: '/assets/profile-night.png' %}
+        <img src="{{ cover | relative_url }}" alt="" width="200" height="112">
+        <div class="store-info">
+          <h2><span>{{ post.title | escape | replace: ' ', '</span> <span>' }}</span></h2>
+          {% if post.tags.size > 0 %}
+          <div class="store-tags">{% for tag in post.tags %}<span>{{ tag | escape }}</span>{% endfor %}</div>
+          {% endif %}
+          <p>{{ post.summary | default: post.description | escape }}</p>
+          <div class="store-read"><span>{{ post.author | default: 'Jeong Minho' | escape }}</span><b>글 읽기 &nbsp; ▶</b></div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% if featured.size > 1 %}
+    <button type="button" class="store-prev" aria-label="이전 추천 글" data-shift="-1">‹</button>
+    <button type="button" class="store-next" aria-label="다음 추천 글" data-shift="1">›</button>
+    {% endif %}
+  </div>
+  {% if featured.size > 1 %}
+  <div class="store-dots">
+    {% for post in featured %}
+    <button type="button" data-slide="{{ forloop.index0 }}" aria-pressed="{{ forloop.first }}" aria-label="{{ post.title | escape }}"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="store-bar">
+    <div class="store-tabs" role="group" aria-label="주제별 글">
+      <button type="button" data-filter="" aria-pressed="true">전체 글</button>
+      {% for topic in topics %}
+      <button type="button" data-filter="{{ topic | escape }}" aria-pressed="false">{{ topic | escape }}</button>
+      {% endfor %}
+    </div>
+    <small aria-live="polite">{% if posts.size < 10 %}0{% endif %}{{ posts.size }} {% if posts.size == 1 %}POST{% else %}POSTS{% endif %}</small>
+  </div>
+  {% endif %}
+  {% for post in posts %}
+  <a class="store-entry" href="{{ post.url | relative_url }}" data-topic="{{ post.topic | escape }}">
+    {% assign cover = post.cover | default: '/assets/profile-night.png' %}
+    <img src="{{ cover | relative_url }}" width="200" height="112" alt="">
+    <div>
+      <h2>{{ post.title | escape }}</h2>
+      <p>{{ post.tagline | default: post.description | escape }}</p>
+    </div>
+    <b>READ ↗</b>
+  </a>
+  {% else %}
+  <p>아직 작성한 글이 없습니다.</p>
+  {% endfor %}
 </div>
