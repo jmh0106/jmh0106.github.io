@@ -2,6 +2,7 @@
   box-sizing: border-box;
 }
 body {
+  --sky-height: clamp(550px, 45vw, 780px);
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -181,7 +182,7 @@ figcaption {
 }
 .sky {
   margin-top: -88px;
-  height: clamp(550px, 45vw, 780px);
+  height: var(--sky-height);
   position: relative;
   text-align: center;
   padding-top: clamp(122px, 10vw, 190px);
@@ -262,9 +263,11 @@ figcaption {
   .face {
     --s: 37px;
   }
+  body {
+    --sky-height: 510px;
+  }
   .sky {
     margin-top: -70px;
-    height: 510px;
     padding-top: 132px;
   }
   .sky .mono {
@@ -596,6 +599,39 @@ progress::-moz-progress-bar {
   }
 }
 
+/* Match the sky behind the header when the pixel wave covers the home page. */
+body {
+  --sky-start: #406af6;
+  --sky-middle: #6dbbfb;
+}
+[data-theme="dark"] body {
+  --sky-start: #080d30;
+  --sky-middle: #32256e;
+}
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--sky-height);
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    var(--sky-start),
+    var(--sky-middle) 47%,
+    transparent
+  );
+  opacity: 0;
+}
+body.home::after {
+  opacity: 1;
+}
+body:has(#transition:not([hidden])) {
+  transition-duration: var(--wipe-time);
+}
+body:has(#transition:not([hidden]))::before,
+body:has(#transition:not([hidden]))::after {
+  transition: opacity var(--wipe-time) ease;
+}
 #transition {
   position: fixed;
   inset: 88px 0 0;

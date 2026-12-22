@@ -348,10 +348,64 @@ function mountShelf() {
   choose(current);
 }
 
+// Preserve the selected story across the site's in-page navigation.
+let selectedStory;
+function mountBlog() {
+  const store = document.querySelector(".blog-store");
+  if (!store) return;
+  const slides = [...store.querySelectorAll(".store-slide")];
+  if (!slides.length) return;
+  const dots = store.querySelectorAll("[data-slide]");
+  const filters = store.querySelectorAll("[data-filter]");
+  const entries = [...store.querySelectorAll(".store-entry")];
+  const count = store.querySelector(".store-bar small");
+  let current = 0;
+
+  function choose(index) {
+    current = (index + slides.length) % slides.length;
+    selectedStory = slides[current].href;
+    slides.forEach((slide, i) => {
+      if (current === i) slide.removeAttribute("aria-hidden");
+      else slide.setAttribute("aria-hidden", "true");
+    });
+    dots.forEach((dot, i) => dot.setAttribute("aria-pressed", current === i));
+  }
+
+  function filter(topic) {
+    filters.forEach((button) =>
+      button.setAttribute("aria-pressed", button.dataset.filter === topic),
+    );
+    entries.forEach((entry) => {
+      entry.hidden = !!topic && entry.dataset.topic !== topic;
+    });
+    const total = entries.filter((entry) => !entry.hidden).length;
+    count.textContent =
+      String(total).padStart(2, "0") + (total === 1 ? " POST" : " POSTS");
+    const index = slides.findIndex((slide) => slide.dataset.topic === topic);
+    if (topic && index >= 0) choose(index);
+  }
+
+  store.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const { shift, slide, filter: topic } = button.dataset;
+    if (shift) choose(current + Number(shift));
+    if (slide !== undefined) choose(Number(slide));
+    if (topic !== undefined) filter(topic);
+  });
+  choose(
+    Math.max(
+      0,
+      slides.findIndex((slide) => slide.href === selectedStory),
+    ),
+  );
+}
+
 let stopGuide;
 function mountPage() {
   stopGuide?.();
   mountShelf();
+  mountBlog();
   canvas = document.querySelector(".sky canvas");
   refreshTheme();
   const article = document.querySelector("article");

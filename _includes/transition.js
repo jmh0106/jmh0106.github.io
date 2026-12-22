@@ -5,6 +5,7 @@
   if (!context) return;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const duration = 260;
+  document.body.style.setProperty("--wipe-time", duration + "ms");
   const main = document.querySelector("main");
   const menu = document.querySelector("header nav");
   const pages = new Map();
@@ -43,6 +44,7 @@
     pending?.abort();
     pending = null;
     layer.hidden = true;
+    main.style.removeProperty("clip-path");
   }
 
   // One canvas pixel per tile, with a stepped wave from southwest to northeast.
@@ -54,16 +56,19 @@
     );
     layer.style.top = top + "px";
     layer.hidden = false;
+    const offset = top - main.getBoundingClientRect().top;
     const size = Math.max(24, Math.round(innerWidth / 30));
     const cols = (tiles.width = Math.ceil(innerWidth / size));
     const rows = (tiles.height = Math.max(
       1,
       Math.ceil((innerHeight - top) / size),
     ));
+    const height = layer.clientHeight;
+    const rowHeight = height / rows;
     const palette =
       document.documentElement.dataset.theme === "dark"
-        ? ["#14204c", "#243678", "#4258a5", "#899bff"]
-        : ["#4575eb", "#548dff", "#86b9ff", "#bce5ff"];
+        ? ["#899bff", "#4258a5", "#24367899"]
+        : ["#bce5ff", "#86b9ff", "#548dff77"];
     let previous,
       elapsed = 0;
     function paint(now) {
@@ -72,18 +77,30 @@
         elapsed += Math.max(0, Math.min(34, now - previous));
       previous = now;
       const t = Math.min(1, elapsed / duration);
-      const edge = (cols + rows + 6) * t - 3;
+      const edge = (cols + rows + 12) * t - 6;
       context.clearRect(0, 0, cols, rows);
+      // Clip the page behind the moving tiles so the runner and header
+      // share the actual page background, including gradients.
+      const side = opening ? "0%" : "100%";
+      const points = [side + " " + offset + "px"];
       for (let y = 0; y < rows; y++) {
+        let boundary = opening ? cols : 0;
         for (let x = 0; x < cols; x++) {
           const jitter = ((x * 17 + y * 31 + x * y * 13) % 5) - 2;
           const depth =
             Math.floor(edge - (x + rows - 1 - y + jitter)) * (opening ? -1 : 1);
           if (depth <= 0) continue;
-          context.fillStyle = palette[Math.max(0, 4 - depth)];
+          boundary = opening ? Math.min(boundary, x) : x + 1;
+          if (depth > palette.length) continue;
+          context.fillStyle = palette[depth - 1];
           context.fillRect(x, y, 1, 1);
         }
+        const left = (boundary / cols) * 100 + "% ";
+        points.push(left + (offset + y * rowHeight) + "px");
+        points.push(left + (offset + (y + 1) * rowHeight) + "px");
       }
+      points.push(side + " " + (offset + height) + "px");
+      main.style.clipPath = "polygon(" + points.join(",") + ")";
       const progress = opening ? t : t - 1;
       layer.style.setProperty(
         "--run-x",
@@ -133,7 +150,7 @@
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest(
-      "header a, .play, .section a, a.row, a.back, a.quest, a.shelf-play, a.shelf-home",
+      "header a, .play, .section a, a.row, a.back, a.quest, a.shelf-play, a.shelf-home, .blog-store a",
     );
     if (
       !link ||
